@@ -1,0 +1,10 @@
+<h3>Revoke Access Request</h3>
+<p>Submitted by: {{ submitted_by }} at {{ ts }}</p>
+<p>Employee: {{ hrms.first_name }} {{ hrms.last_name }} ({{ hrms.emp_code }})</p>
+<p>Email: {{ hrms.business_email }}</p>
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><th>Service</th><th>Keep Access?</th></tr>
+  {% for k, v in states.items %}
+    <tr><td>{{ k }}</td><td>{{ v }}</td></tr>
+  {% endfor %}
+</table>

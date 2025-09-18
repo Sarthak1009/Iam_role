@@ -1,0 +1,9 @@
+<h3>Initiate Certification</h3>
+<p>Dear {{ ra_email }},</p>
+<p>The certification process has been initiated by {{ initiated_by }} at {{ ts }} for the following employees:</p>
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr><th>Emp Code</th><th>Name</th><th>Email</th><th>Status</th></tr>
+  {% for h in rows %}
+  <tr><td>{{ h.emp_code }}</td><td>{{ h.first_name }} {{ h.last_name }}</td><td>{{ h.business_email }}</td><td>{{ h.employee_status }}</td></tr>
+  {% endfor %}
+</table>

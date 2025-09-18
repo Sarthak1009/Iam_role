@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+  {% comment %} Hide header via context flag from view {% endcomment %}
+  {% with hide_header=True %}{% endwith %}
+  <style>
+    body { min-height: 100vh; }
+    .login-gradient {
+      /* background: linear-gradient(135deg, #ff512f 0%, #f09819 100%); */
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: calc(100vh - 0px);
+    }
+    .login-card {
+      background: #ffffff;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    .login-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    @media (max-width: 991.98px) {
+      .col-left, .col-right { flex: 0 0 100%; max-width: 100%; }
+    }
+  </style>
+  <div class="login-gradient py-5">
+    <div class="container login-wrap">
+      <div class="row g-4 align-items-stretch">
+        <!-- Left 60%: form and buttons -->
+        <div class="col-left col-12 col-lg-7">
+          <div class="login-card p-4 p-md-5 h-100 d-flex flex-column justify-content-center">
+            <h2 class="mb-3">Welcome</h2>
+            <p class="text-muted mb-4">Sign in to continue to NIDO IAM</p>
+            {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+            <form method="post" class="mb-3">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ next|default:'/dashboard/' }}" />
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input class="form-control form-control-lg" type="email" name="email" placeholder="you@example.com" required />
+              </div>
+              <div class="mb-4">
+                <label class="form-label">Password</label>
+                <input class="form-control form-control-lg" type="text" name="first_name" placeholder="Your first name" />
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary btn-lg" type="submit">Login (Bypass)</button>
+                <a class="btn btn-outline-secondary btn-lg" href="/auth/azure/login/">Login with Azure SSO</a>
+              </div>
+            </form>
+          </div>
+        </div>
+        <!-- Right 40%: company logo image -->
+        <div class="col-right col-12 col-lg-5">
+          <div class="h-100 d-flex align-items-center justify-content-center">
+            <img src="/static/logo.png" alt="Company Logo" class="img-fluid" style="max-height: 260px; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.25));" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

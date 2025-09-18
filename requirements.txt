@@ -1,0 +1,11 @@
+Django>=4.2,<5.1
+django-environ>=0.11.2
+dj-database-url>=2.2.0
+psycopg2-binary>=2.9.9
+django-auth-adfs>=1.14.0
+celery>=5.4.0
+django-celery-results>=2.5.1
+redis>=5.0.7
+python-dotenv>=1.0.1
+msal>=1.30.0
+gunicorn>=22.0.0

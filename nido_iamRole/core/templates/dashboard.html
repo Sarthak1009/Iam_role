@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+  <style>
+    /* Brand color accents without changing page background */
+    .nav-pills .nav-link.active, .nav-tabs .nav-link.active {
+      background-color: #ff512f !important;
+      color: #fff !important;
+      border-color: #ff512f !important;
+    }
+    .nav-tabs .nav-link { color: #000000; }
+    .nav-tabs .nav-link:hover { color: #ff512f; }
+    .table thead th { background: #fafafa; color: #333; }
+    .chip { display: inline-block; padding: .25rem .5rem; border-radius: 999px; font-size: .75rem; }
+    .chip-active { background: rgba(40,167,69,.15); color: #2e7d32; }
+    .chip-inactive { background: rgba(220,53,69,.12); color: #c62828; }
+    .card-like { background: #fff; border: 1px solid #eee; border-radius: .5rem; }
+  </style>
+  {% if is_dinesh %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="m-0">Admin Dashboard</h2>
+      <a class="btn btn-primary" style="background:#ff512f;border-color:#ff512f" href="/action/initiate-certification/">Initiate Certification</a>
+    </div>
+    <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#emp" type="button" role="tab">Employee Details</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#access" type="button" role="tab">User Access</button>
+      </li>
+    </ul>
+    <div class="tab-content p-3 border border-top-0 card-like">
+      <div class="tab-pane fade show active" id="emp" role="tabpanel">
+        <div class="mh-50vh">
+          <table class="table table-sm table-striped ">
+            <thead><tr><th>Emp Code</th><th>Name</th><th>Entity</th><th>Status</th><th>Business Email</th></tr></thead>
+            <tbody>
+            {% for h in page_obj %}
+              <tr>
+                <td>{{ h.emp_code }}</td>
+                <td>{{ h.first_name }} {{ h.last_name }}</td>
+                <td>{{ h.entity_name }}</td>
+                <td>
+                  {% if h.employee_status == 'A' %}
+                    <span class="chip chip-active">Active</span>
+                  {% else %}
+                    <span class="chip chip-inactive">Inactive</span>
+                  {% endif %}
+                </td>
+                <td>{{ h.business_email }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <nav>
+          <ul class="pagination mt-4">
+            {% if page_obj.has_previous %}
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+      <div class="tab-pane fade" id="access" role="tabpanel">
+        <table class="table table-sm table-bordered align-middle">
+          <thead><tr><th>Emp Code</th><th>Name</th><th>Email</th><th>rpulse</th><th>dre</th><th>ingenious</th><th>exponentia</th><th>neo</th></tr></thead>
+          <tbody>
+          {% for h in nido_rows %}
+            <tr>
+              <td>{{ h.emp_code }}</td>
+              <td>{{ h.first_name }} {{ h.last_name }}</td>
+              <td>{{ h.business_email }}</td>
+              <td>{% if h.presence.rpulse %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+              <td>{% if h.presence.dre %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+              <td>{% if h.presence.ingenious %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+              <td>{% if h.presence.exponentia %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+              <td>{% if h.presence.neo %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="text-center">No NIDO employees</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <h2 class="mb-3">RA Dashboard</h2>
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#ra-emp" type="button">Employee Details</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#revoke" type="button">Revoke Access</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#recertify" type="button">Recertification</button></li>
+    </ul>
+    <div class="tab-content p-3 border border-top-0 card-like">
+      <div class="tab-pane fade show active" id="ra-emp">
+        <table class="table table-sm table-striped">
+          <thead><tr><th>Emp Code</th><th>Name</th><th>Entity</th><th>Status</th><th>Email</th></tr></thead>
+          <tbody>
+          {% for h in my_rows %}
+            <tr>
+              <td>{{ h.emp_code }}</td>
+              <td>{{ h.first_name }} {{ h.last_name }}</td>
+              <td>{{ h.entity_name }}</td>
+              <td>
+                {% if h.employee_status == 'A' %}
+                  <span class="chip chip-active">Active</span>
+                {% else %}
+                  <span class="chip chip-inactive">Inactive</span>
+                {% endif %}
+              </td>
+              <td>{{ h.business_email }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center">No employees</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="tab-pane fade" id="revoke">
+        <table class="table table-sm table-bordered align-middle">
+          <thead><tr><th>Emp Code</th><th>Name</th><th>Email</th><th>Action</th></tr></thead>
+          <tbody>
+          {% for h in active_rows %}
+            <tr>
+              <td>{{ h.emp_code }}</td>
+              <td>{{ h.first_name }} {{ h.last_name }}</td>
+              <td>{{ h.business_email }}</td>
+              <td><button class="btn btn-sm btn-outline-danger" style="border-color:#ff512f;color:#ff512f" data-bs-toggle="modal" data-bs-target="#revokeModal" data-emp="{{ h.emp_code }}" data-email="{{ h.business_email }}">Revoke</button></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center">No active employees</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="tab-pane fade" id="recertify">
+        <table class="table table-sm table-striped">
+          <thead><tr><th>Emp Code</th><th>Name</th><th>Entity</th><th>Status</th><th>Email</th><th>Action</th></tr></thead>
+          <tbody>
+          {% for h in inactive_nido_rows %}
+            <tr>
+              <td>{{ h.emp_code }}</td>
+              <td>{{ h.first_name }} {{ h.last_name }}</td>
+              <td>{{ h.entity_name }}</td>
+              <td>
+                {% if h.employee_status == 'A' %}
+                  <span class="chip chip-active">Active</span>
+                {% else %}
+                  <span class="chip chip-inactive">Inactive</span>
+                {% endif %}
+              </td>
+              <td>{{ h.business_email }}</td>
+              <td><a class="btn btn-sm btn-outline-primary" style="border-color:#ff512f;color:#ff512f" href="/action/recertify/{{ h.emp_code }}/">Send Mail</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center">Nothing to recertify</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="revokeModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header"><h5 class="modal-title">Revoke Access</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body">
+            <form id="revokeForm">
+              <input type="hidden" name="hrms_id" id="rev-emp" />
+              <input type="hidden" name="ra_email" value="{{ user_email }}" />
+              <div class="mb-2">User Email: <span id="rev-email"></span></div>
+              <table class="table table-sm">
+                <thead><tr><th>Service</th><th>Has Access</th></tr></thead>
+                <tbody>
+                  <tr><td>rpulse</td><td><input type="checkbox" name="rpulse" id="chk-rpulse" /></td></tr>
+                  <tr><td>dre</td><td><input type="checkbox" name="dre" id="chk-dre" /></td></tr>
+                  <tr><td>ingenious</td><td><input type="checkbox" name="ingenious" id="chk-ingenious" /></td></tr>
+                  <tr><td>exponentia</td><td><input type="checkbox" name="exponentia" id="chk-exponentia" /></td></tr>
+                  <tr><td>neo</td><td><input type="checkbox" name="neo" id="chk-neo" /></td></tr>
+                </tbody>
+              </table>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-danger" id="rev-submit">Submit</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const revokeModal = document.getElementById('revokeModal');
+if (revokeModal) {
+  revokeModal.addEventListener('show.bs.modal', async (ev) => {
+    const btn = ev.relatedTarget;
+    const emp = btn.getAttribute('data-emp');
+    const email = btn.getAttribute('data-email');
+    document.getElementById('rev-emp').value = emp;
+    document.getElementById('rev-email').textContent = email;
+    // fetch presence
+    const res = await fetch(`/api/hrms/${emp}/presence/`);
+    const data = await res.json();
+    const p = data.presence || {};
+    document.getElementById('chk-rpulse').checked = !!p.rpulse;
+    document.getElementById('chk-dre').checked = !!p.dre;
+    document.getElementById('chk-ingenious').checked = !!p.ingenious;
+    document.getElementById('chk-exponentia').checked = !!p.exponentia;
+    document.getElementById('chk-neo').checked = !!p.neo;
+  });
+
+  document.getElementById('rev-submit').addEventListener('click', async () => {
+    const form = document.getElementById('revokeForm');
+    const fd = new FormData(form);
+    // Normalize checkbox values to 'true'/'false'
+    ['rpulse','dre','ingenious','exponentia','neo'].forEach(k => {
+      fd.set(k, document.getElementById('chk-'+k).checked ? 'true' : 'false');
+    });
+    const res = await fetch('/action/revoke-access/', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': getCookie('csrftoken') },
+      body: fd,
+    });
+    if (res.ok) {
+      bootstrap.Modal.getInstance(revokeModal).hide();
+      alert('Submitted');
+    } else {
+      alert('Error submitting');
+    }
+  });
+}
+
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+</script>
+{% endblock %}
